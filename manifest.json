@@ -1,0 +1,9 @@
+{
+  "name": "HangLimits",
+  "version_number": "0.1.0",
+  "website_url": "",
+  "description": "Limits for very busy fights: hits nested inside hits, blasts inside blasts, summons past the team limit and Overloading stakes, which closed or froze the game in our runs. Host only. Private test build.",
+  "dependencies": [
+    "bbepis-BepInExPack-5.4.2122"
+  ]
+}
