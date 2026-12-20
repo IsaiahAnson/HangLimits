@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/IsaiahAnson/HangLimits/main/icon.png" alt="Hang Limits Icon" width="128" height="128" />
+  <img src="icon.png" alt="Hang Limits Icon" width="128" height="128" />
 </p>
 
 <h1 align="center">Hang Limits</h1>
