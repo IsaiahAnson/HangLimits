@@ -1,102 +1,76 @@
 # Hang Limits
 
-**Status:** private test build (0.1.0). Not published anywhere.
+BepInEx 5 preloader patcher for Risk of Rain 2 that puts safety caps on runaway chains and pile-ups in very busy fights, keeping the game from closing with a stack overflow or freezing. **Host only** — clients don't need it.
 
-Limits for very busy Risk of Rain 2 fights: hits nested inside hits, blasts set off inside blasts, summons past the game's team limit, and Overloading stakes. Each one stops a pile-up that closed or froze the game in our runs.
+Everything runs in memory and leaves game and mod files untouched apart from its settings file, `BepInEx\config\Mentalize.HangLimits.cfg`. Every limit can be configured or turned off individually.
 
-It was made for one large pack (about 190 mods) and our runs on game 1.5.1. It may not apply to another pack.
-
-Hang Limits is one piece of the author's earlier patcher CompatShield, split out on its own. The code is the same code CompatShield ran in our runs up to 2026-12-05.
+> **Gameplay note:** By default, `HardEnemyCap = 80` stops new ordinary hostile spawns once 80 hostile characters with live masters are alive at once (bosses, scripted boss parts, and projectiles are exempt). Set `HardEnemyCap = 0` to turn it off.
+>
+> **Test status:** Tested in single player on Risk of Rain 2 `1.5.1` (`2026-12-06`, round 2 in a large modded profile: all startup checks passed with no `not applied` lines; the hit-chain backlog drain and Overloading stake cooldown both triggered cleanly in play). Minimal-profile, `EliteReworks 2.2.1`, and multiplayer checks are still pending.
 
 ## What it changes
 
-Everything happens in memory while the game runs; no file on disk changes apart from its own settings file, `BepInEx\config\Mentalize.HangLimits.cfg`.
+| Situation | What the limit does | Setting |
+|---|---|---|
+| Hits nested inside hits overflow the stack and close the game | Queues hits nested more than 3 deep and runs them one at a time after the outer hit, capped at 256 waiting hits (1,024 per backlog) and 4 ms per physics tick | `DamageChainGuard`, `DamageChainQueueLimit`, `DamageChainDrainMs` |
+| Chained Gasoline fire blasts nest on kill until the stack overflows | Queues nested `ProcIgniteOnKill` calls and runs them one blast at a time (up to 2,048 queued) | `DamageChainGuard` |
+| Exploding on-hit effects trigger each other recursively until the game freezes | Stops nested blasts past depth 4, past 32 nested blasts in one chain, or past a 2,000 ms hard ceiling (outer blasts always run) | `BlastChainCap`, `BlastChainMaxDepth`, `BlastChainBudgetMs` |
+| Summons that bypass the team limit pile up until a stage stalls | Stops new hostile character spawns once `HardEnemyCap` hostile characters with live masters are alive (bosses, scripted parts, and projectiles are exempt; nothing already alive is removed) | `HardEnemyCap` |
+| Overloading stakes (when `EliteReworks` is installed) stack up rapidly under very high hit rates | Caps live stakes at 12 per owner with a 0.1 s cooldown between spawns. Does nothing when that projectile isn't present | `OverloadingStakeCap`, `OverloadingStakeCooldown` |
 
-**Hits nested inside hits**
-What we saw: in October 2026 the game closed with a stack overflow, during hits whose on-hit and on-death effects dealt damage from inside the hit they reacted to, many levels deep.
-What this changes: a hit nested more than 3 deep waits in line and runs right after the outer hit, instead of deeper on the stack. A very long line is spread over the next physics ticks (4 ms of waiting hits per tick by default), and past 256 waiting hits the deepest ones are dropped. Direct hits and the first 3 links always land.
-Who needs it: the host, where damage runs. Tested: offline checks; ran in CompatShield through 2026-12-05. This piece is not tested in game yet.
-Turn it off: `DamageChainGuard = false`.
+## Compatibility with similar mods
 
-**Fire blasts set off inside fire blasts**
-What we saw: a burning kill sets off a fire blast, whose kills set off more blasts inside it, until the stack overflows.
-What this changes: those blasts run one at a time instead of inside each other. It goes with `DamageChainGuard` and turns off with it.
-Who needs it: the host. Tested: offline checks; ran in CompatShield through 2026-12-05. This piece is not tested in game yet.
-
-**Exploding on-hit effects setting each other off**
-What we saw: in November 2026 the game stopped responding when two exploding on-hit effects kept setting each other off in one fight.
-What this changes: a blast set off inside 4 other blasts deals no damage and sets off nothing. Elapsed time only counts after 32 nested blasts, with a 2 second hard ceiling. A blast that isn't inside another one always fires.
-Who needs it: the host. Tested: offline checks; ran in CompatShield through 2026-12-05. This piece is not tested in game yet.
-Turn it off: `BlastChainCap = false`.
-
-**Summons past the team limit**
-What we saw: in November 2026 one stage reached 319 enemies, well past the game's own limit, because some summons (death effects, clones, other mods' minions) skip that limit.
-What this changes: no new hostile character spawns while `HardEnemyCap` of them are alive (80 by default). Projectiles don't count, bosses and scripted boss parts still spawn, and nothing already alive is removed. While the cap is reached it logs one line a second with the most common enemies.
-Who needs it: the host. Tested: offline checks; ran in CompatShield through 2026-12-05. This piece is not tested in game yet.
-Turn it off: `HardEnemyCap = 0`.
-
-**Overloading stakes**
-What we saw: on 2026-11-22 the game froze for up to 16 seconds in busy fights. One elite type spawned a stake on every hit, and attack speed and proc items made hits very frequent.
-What this changes: one owner can have at most 12 live Overloading stakes at once, at least 0.1 s apart. It only does something when the mod that adds Overloading stakes is installed.
-Who needs it: the host. Tested: offline checks; ran in CompatShield through 2026-12-05. This piece is not tested in game yet.
-Turn it off: `OverloadingStakeCap = 0` and `OverloadingStakeCooldown = 0`.
+- **BaseGameFixes (`CharacterDeathRecursionFix`):** Different hook targets — `HangLimits` patches `HealthComponent.TakeDamage`, `GlobalEventManager.OnHitEnemy`, and `GlobalEventManager.ProcIgniteOnKill`; `BaseGameFixes` patches `GlobalEventManager.TriggerCharacterDeathProc`. No hook conflict. `BaseGameFixes`'s death-proc queue is unbounded and drains synchronously, while `HangLimits` enforces its queue cap and 4 ms/tick budget on nested hits.
+- **ProcChainNerf:** Different goal — `ProcChainNerf` lowers proc-chain damage scaling, whereas `HangLimits` queues deep call stacks and caps runaway blasts without changing normal damage formulas.
 
 ## Settings
 
+Lives in `BepInEx\config\Mentalize.HangLimits.cfg`:
+
 | Setting | Default | What it does |
 |---|---|---|
-| `DamageChainGuard` | true | Hits nested more than 3 deep, and fire blasts inside fire blasts, wait in line. |
-| `DamageChainQueueLimit` | 256 | How many hits may wait in line at once. |
-| `DamageChainDrainMs` | 4 | Milliseconds of waiting hits that may run per physics tick. 0 = no limit. |
-| `BlastChainCap` | true | Stops blasts set off inside too many other blasts. |
-| `BlastChainMaxDepth` | 4 | How many blasts may run inside each other. Minimum 1. |
-| `BlastChainBudgetMs` | 100 | Elapsed milliseconds before the nested-blast count can stop a chain. |
-| `HardEnemyCap` | 80 | Most hostile characters alive at once, summons included. 0 = off. |
-| `OverloadingStakeCap` | 12 | Most live Overloading stakes per owner. 0 = no cap. |
-| `OverloadingStakeCooldown` | 0.1 | Shortest time between one owner's stakes, in seconds. 0 = no gap. |
-
-**First launch.** When `Mentalize.HangLimits.cfg` doesn't exist yet and CompatShield's `local.compatshield.cfg` does, Hang Limits copies these nine settings from it, so your values carry over. It logs one line saying how many it copied, and a warning naming any value it couldn't read (that one keeps its default). If `local.compatshield.cfg` is there but can't be read (another program has it open), the defaults are used for that launch, nothing is written, and the copy is tried again next launch.
-
-## With CompatShield installed
-
-While CompatShield is installed with its copy of a limit on, Hang Limits leaves that limit to CompatShield and logs one line for it, so nothing runs twice. To hand a limit over, turn it off in `local.compatshield.cfg` (the log line names the setting).
-
-Do that only after Hang Limits' first launch. Its first launch copies the values from `local.compatshield.cfg`, so a limit turned off there beforehand comes over off and runs nowhere. If that happens, the log says so in a `First launch: ... came over off` line; turn the limit back on in `Mentalize.HangLimits.cfg`.
-
-## What it doesn't do
-
-- It doesn't change any file on disk, apart from its own settings file.
-- It doesn't remove anything already alive, and it doesn't change damage numbers, items or drop rates.
-- It makes no network requests and collects no data.
+| `DamageChainGuard` | `true` | Queues hits nested more than 3 deep and chained Gasoline blasts so they run one at a time. |
+| `DamageChainQueueLimit` | `256` | Most waiting hits allowed in line at once (also capped at 1,024 accepted per backlog). |
+| `DamageChainDrainMs` | `4` | Milliseconds of waiting hits allowed per physics tick (`0` = drain all at once). |
+| `BlastChainCap` | `true` | Stops blasts nested too deeply inside other blasts. |
+| `BlastChainMaxDepth` | `4` | Maximum nested blast depth (minimum `1`). |
+| `BlastChainBudgetMs` | `100` | Kept for config compatibility; currently superseded because the 32-blast per-chain count cap triggers before this timer is evaluated (the 2,000 ms hard ceiling still applies). |
+| `HardEnemyCap` | `80` | Maximum live hostile characters with a body and live master, including summons that bypass the team limit. `0` = off. |
+| `OverloadingStakeCap` | `12` | Most live Overloading stakes per owner when `EliteReworks` is installed (also recognizes vanilla `LightningStake`). `0` = no cap. |
+| `OverloadingStakeCooldown` | `0.1` | Shortest gap in seconds between one owner's Overloading stakes. `0` = no gap. |
 
 ## Install
 
-- Put `HangLimits.dll` in `BepInEx\patchers\` (a mod manager does this from a release zip). It's a preloader patcher, not a plugin, so each limit goes in before any plugin loads.
-- Only the host needs it. Players who join don't.
-- To remove it, delete the DLL. Nothing is left behind except its settings file.
+- **Mod manager (recommended):** Install with r2modman, Thunderstore Mod Manager, or Gale. This is a **BepInEx 5 preloader patcher**, so the DLL installs under `BepInEx\patchers\`, not `BepInEx\plugins\`.
+- **Multiplayer:** Only the **host** needs it. Joining players don't.
+- **Uninstall:** Remove it in your mod manager (or delete the DLL). Nothing is left behind except the config file.
 
-## Problems
+## Troubleshooting
 
-Say your game version and attach `BepInEx\LogOutput.log`. In the log, look for `[HangLimits]`. When it works, you'll see:
+In `BepInEx\LogOutput.log`, look for `[HangLimits]`.
 
-- `Settings: ...`, and on the first launch `First launch: ...`
-- `Damage chain: hits nested more than 3 deep ...`
-- `Gasoline: chain reactions now run one blast at a time instead of nesting`
-- `Blast chain cap: stops blasts deeper than 4 ...`, at the first run start
-- `Enemy cap: at most 80 enemies alive at once ...`, at the first run start
-- `EliteReworks Overloading stakes: per-owner live cap 12 ...`, at the first run start, when that mod is installed
-- `<limit>: CompatShield's copy is on, skipped ...`, once for each limit left to CompatShield
+- Startup prints `Settings: ...`, `Damage chain: ...`, and `Gasoline: ...`.
+- At the first run start, it prints `Blast chain cap: ...`, `Enemy cap: ...`, and `EliteReworks Overloading stakes: ...` (when that mod is installed).
+- While the enemy cap is active, it logs a summary once a second naming the most common enemies.
+- A line with `not applied` means the game version didn't match what that limit expects, and it left that path alone.
 
-A line with "not applied" means the game isn't the version this piece expects, and it left that limit alone.
+Report issues on [GitHub Issues](https://github.com/IsaiahAnson/HangLimits/issues) with your game version and `BepInEx\LogOutput.log`.
 
-It's free and comes as is, without warranty.
+## What it doesn't do
+
+- Doesn't edit game or mod files on disk (apart from its own config file).
+- Doesn't remove enemies that are already alive.
+- Doesn't change damage numbers, items, or drop rates on normal hits (only hits, blasts, or excess stakes stopped by the safety caps are held back or dropped).
+- Doesn't make network requests or collect data.
+
+*(Legacy note: if the older private all-in-one patcher `CompatShield` is also present with a matching setting enabled, Hang Limits skips that entry to avoid double-patching and copies values from `local.compatshield.cfg` on first launch only.)*
 
 ## License
 
-PolyForm Noncommercial License 1.0.0, the same as CompatShield.
+[PolyForm Noncommercial License 1.0.0](LICENSE).
 
 ## Credits
 
-- This piece's code was written with AI assistance (Claude, by Anthropic).
+- Written with AI assistance (Claude, by Anthropic) under the author's direction.
 
-Not affiliated with, endorsed by or sponsored by Gearbox, Take-Two or Hopoo Games. Risk of Rain 2 belongs to its owners.
+Not affiliated with, endorsed by, or sponsored by Gearbox, Take-Two, or Hopoo Games. Risk of Rain 2 belongs to its owners.

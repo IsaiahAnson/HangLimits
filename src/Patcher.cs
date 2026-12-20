@@ -1,4 +1,4 @@
-// Hang Limits: a BepInEx 5 preloader patcher for Risk of Rain 2, split out of CompatShield (CompatShield issue #18).
+// Hang Limits: a BepInEx 5 preloader patcher for Risk of Rain 2, originally split out of CompatShield.
 // Limits that keep very busy fights from closing or freezing the game: nested hits (kill chains), Gasoline blasts inside
 // Gasoline blasts, exploding on-hit effects setting each other off, summons past the game's team limit, and EliteReworks'
 // Overloading stakes. Every change is made in memory; nothing on disk is touched apart from this piece's settings file.

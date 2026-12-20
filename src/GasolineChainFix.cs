@@ -1,6 +1,5 @@
 // Hang Limits: a Gasoline blast set off inside another one waits in line instead of nesting.
-// Copied from CompatShield.cs (GasolineChainFix) for the split (CompatShield issue #18). Keep the two copies in step until
-// CompatShield drops this entry. AI disclosure: written with Claude (Anthropic) under the author's direction.
+// Originally split out of CompatShield (GasolineChainFix). AI disclosure: written with Claude (Anthropic) under the author's direction.
 
 using System;
 using System.Collections;

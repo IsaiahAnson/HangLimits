@@ -1,6 +1,5 @@
 // Hang Limits: a blast nested too deep inside other blasts deals no damage and sets off nothing.
-// Copied from CompatShield.cs (BlastChainCap) for the split (CompatShield issue #18). Keep the two copies in step until
-// CompatShield drops this entry. AI disclosure: written with Claude (Anthropic) under the author's direction.
+// Originally split out of CompatShield (BlastChainCap). AI disclosure: written with Claude (Anthropic) under the author's direction.
 
 using System;
 using System.Collections;

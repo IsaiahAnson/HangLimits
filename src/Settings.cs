@@ -53,14 +53,14 @@ namespace HangLimits
                 "seconds instead of freezing the game. 0 = no limit, the whole line runs in one frame. Host only."),
             E(Blasts, "BlastChainCap", true,
                 "Stops item combos with exploding on-hit effects (such as Marwan's Ash and Fire Shield) from hanging the game. A blast set " +
-                "off inside other blasts stops firing at BlastChainMaxDepth; elapsed time only applies after 32 nested blasts, with a " +
-                "2 second hard ceiling. A blast that isn't inside another one always fires. Host only."),
+                "off inside other blasts stops firing at BlastChainMaxDepth, at 32 nested blasts per chain, or past a 2 second hard ceiling. " +
+                "A blast that isn't inside another one always fires. Host only."),
             E(Blasts, "BlastChainMaxDepth", global::HangLimits.BlastChainCap.DefaultMaxDepth,
                 "Goes with BlastChainCap. How many blasts may run inside each other at once. A deeper one deals no damage and sets off " +
                 "nothing. Minimum 1. Host only."),
             E(Blasts, "BlastChainBudgetMs", global::HangLimits.BlastChainCap.DefaultBudgetMs,
-                "Goes with BlastChainCap. Minimum elapsed milliseconds before the nested-blast count limit can stop a chain. A 2 second " +
-                "hard ceiling still applies. Host only."),
+                "Goes with BlastChainCap. Kept for config compatibility; currently superseded by the 32-blast per-chain count cap, " +
+                "which triggers before this timer is checked. A 2 second hard ceiling still applies. Host only."),
             E(Enemies, "HardEnemyCap", 80,
                 "The most hostile characters alive at once (a body with a live master). Unlike the game's own team limit, this also stops " +
                 "summons that skip that limit, such as death effects, clones and other mods' minions, which can otherwise multiply until " +
