@@ -1,4 +1,4 @@
-// Hang Limits checks copied from CompatShield's tests/shieldtest/Program.cs (split issue #18).
+// Hang Limits checks adapted from the CompatShield test suite.
 // Keep them in step with the shieldtest originals until CompatShield drops these entries.
 using System;
 using System.Linq;

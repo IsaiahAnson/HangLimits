@@ -33,7 +33,7 @@
 
 > **Gameplay note:** By default, `HardEnemyCap = 80` stops new ordinary hostile spawns once 80 hostile characters with live masters are alive at once (bosses, scripted boss parts, and projectiles are exempt). Set `HardEnemyCap = 0` to turn it off.
 >
-> **Test status:** Tested in single player on Risk of Rain 2 `1.5.1` (`2026-12-06`, round 2 in a large modded profile: all startup checks passed with no `not applied` lines; the hit-chain backlog drain and Overloading stake cooldown both triggered cleanly in play). Minimal-profile, `EliteReworks 2.2.1`, and multiplayer checks are still pending.
+> **Test status:** Single-player checks on Risk of Rain 2 `1.5.1` covered a minimal setup and modded runs. Tests observed Gasoline queuing, the blast count cap and the stake cooldown with EliteReworks `2.2.1`. Host-only multiplayer still needs verification.
 
 ---
 
@@ -132,7 +132,7 @@ Licensed under the **[PolyForm Noncommercial License 1.0.0](https://github.com/I
 
 ## Credits
 
-- **AI Assistance:** This patcher's code was written with AI assistance (Claude, by Anthropic) under the author's direction.
+- **AI Assistance:** The patcher was written with Claude by Anthropic under the author's direction. OpenAI Codex assisted with verification and documentation.
 
 <img alt="Claude" src="https://img.shields.io/badge/claude-%23D97757.svg?style=flat-square&logo=claude&logoColor=white" />
 
