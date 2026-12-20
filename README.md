@@ -1,34 +1,78 @@
-# Hang Limits
+<p align="center">
+  <img src="https://raw.githubusercontent.com/IsaiahAnson/HangLimits/main/icon.png" alt="Hang Limits Icon" width="128" height="128" />
+</p>
 
-BepInEx 5 preloader patcher for Risk of Rain 2 that puts safety caps on runaway chains and pile-ups in very busy fights, keeping the game from closing with a stack overflow or freezing. **Host only** — clients don't need it.
+<h1 align="center">Hang Limits</h1>
 
-Everything runs in memory and leaves game and mod files untouched apart from its settings file, `BepInEx\config\Mentalize.HangLimits.cfg`. Every limit can be configured or turned off individually.
+<p align="center">
+  <strong>Host-only BepInEx 5 preloader limits for very busy Risk of Rain 2 fights: nested hit queues, blast caps, enemy caps, and Overloading stake limits.</strong>
+</p>
+
+<p align="center">
+  <img alt="Game" src="https://img.shields.io/badge/Game-Risk%20of%20Rain%202%201.5.x-0f766e?style=flat-square" />
+  <img alt="Framework" src="https://img.shields.io/badge/Framework-BepInEx%205%20Preloader-1e3a5f?style=flat-square" />
+  <img alt="Scope" src="https://img.shields.io/badge/Scope-Host--Only%20%C2%B7%205%20Limits-10b981?style=flat-square" />
+  <a href="https://github.com/IsaiahAnson/HangLimits/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-d97706?style=flat-square" /></a>
+  <br />
+  <img alt=".NET" src="https://img.shields.io/badge/.NET-%235C2D91.svg?style=flat-square&logo=.net&logoColor=white" />
+  <img alt="Unity" src="https://img.shields.io/badge/unity-%23000000.svg?style=flat-square&logo=unity&logoColor=white" />
+  <img alt="Steam" src="https://img.shields.io/badge/steam-%23000000.svg?style=flat-square&logo=steam&logoColor=white" />
+  <a href="https://github.com/IsaiahAnson/HangLimits"><img alt="GitHub" src="https://img.shields.io/badge/github-%23121011.svg?style=flat-square&logo=github&logoColor=white" /></a>
+</p>
+
+---
+
+**Hang Limits** puts configurable safety caps on runaway chains and pile-ups in very busy Risk of Rain 2 fights, keeping the game from closing with a stack overflow or freezing. **Host only** — joining players don't need it.
+
+## Overview
+
+- **5 Configurable Limits:** Queues nested hits and Gasoline blasts, caps recursive blast chains, limits runaway hostile summons, and caps Overloading stakes when `EliteReworks` is installed.
+- **In-Memory Only:** Never edits game files or other mods' files on disk; removing it undoes everything.
+- **Host Only:** Damage, blast chains, spawns, and stakes run on the host; clients don't need to install it.
+- **Zero Side Effects:** Makes no network requests, collects no data, and never removes enemies that are already alive.
 
 > **Gameplay note:** By default, `HardEnemyCap = 80` stops new ordinary hostile spawns once 80 hostile characters with live masters are alive at once (bosses, scripted boss parts, and projectiles are exempt). Set `HardEnemyCap = 0` to turn it off.
 >
 > **Test status:** Tested in single player on Risk of Rain 2 `1.5.1` (`2026-12-06`, round 2 in a large modded profile: all startup checks passed with no `not applied` lines; the hit-chain backlog drain and Overloading stake cooldown both triggered cleanly in play). Minimal-profile, `EliteReworks 2.2.1`, and multiplayer checks are still pending.
 
-## What it changes
+---
+
+## What It Changes
 
 | Situation | What the limit does | Setting |
-|---|---|---|
+| --- | --- | --- |
 | Hits nested inside hits overflow the stack and close the game | Queues hits nested more than 3 deep and runs them one at a time after the outer hit, capped at 256 waiting hits (1,024 per backlog) and 4 ms per physics tick | `DamageChainGuard`, `DamageChainQueueLimit`, `DamageChainDrainMs` |
 | Chained Gasoline fire blasts nest on kill until the stack overflows | Queues nested `ProcIgniteOnKill` calls and runs them one blast at a time (up to 2,048 queued) | `DamageChainGuard` |
 | Exploding on-hit effects trigger each other recursively until the game freezes | Stops nested blasts past depth 4, past 32 nested blasts in one chain, or past a 2,000 ms hard ceiling (outer blasts always run) | `BlastChainCap`, `BlastChainMaxDepth`, `BlastChainBudgetMs` |
 | Summons that bypass the team limit pile up until a stage stalls | Stops new hostile character spawns once `HardEnemyCap` hostile characters with live masters are alive (bosses, scripted parts, and projectiles are exempt; nothing already alive is removed) | `HardEnemyCap` |
 | Overloading stakes (when `EliteReworks` is installed) stack up rapidly under very high hit rates | Caps live stakes at 12 per owner with a 0.1 s cooldown between spawns. Does nothing when that projectile isn't present | `OverloadingStakeCap`, `OverloadingStakeCooldown` |
 
-## Compatibility with similar mods
+---
+
+## Install
+
+- **Mod Manager (Recommended):** Install with r2modman, Thunderstore Mod Manager, or Gale. This is a **BepInEx 5 preloader patcher**, so `HangLimits.dll` lands under `BepInEx\patchers\`, not `BepInEx\plugins\`.
+- **Multiplayer:** Only the **host** needs it. Joining players don't.
+- **Uninstall:** Remove it in your mod manager (or delete the DLL). Nothing is left behind except `BepInEx\config\Mentalize.HangLimits.cfg`.
+
+### Compatibility with Similar Mods
+
+All limits check for their expected game code before patching and log `not applied` if the game changes.
 
 - **BaseGameFixes (`CharacterDeathRecursionFix`):** Different hook targets — `HangLimits` patches `HealthComponent.TakeDamage`, `GlobalEventManager.OnHitEnemy`, and `GlobalEventManager.ProcIgniteOnKill`; `BaseGameFixes` patches `GlobalEventManager.TriggerCharacterDeathProc`. No hook conflict. `BaseGameFixes`'s death-proc queue is unbounded and drains synchronously, while `HangLimits` enforces its queue cap and 4 ms/tick budget on nested hits.
 - **ProcChainNerf:** Different goal — `ProcChainNerf` lowers proc-chain damage scaling, whereas `HangLimits` queues deep call stacks and caps runaway blasts without changing normal damage formulas.
 
+---
+
 ## Settings
 
-Lives in `BepInEx\config\Mentalize.HangLimits.cfg`:
+All 9 settings live in `BepInEx\config\Mentalize.HangLimits.cfg`.
+
+<details>
+<summary><strong>Full settings table</strong></summary>
 
 | Setting | Default | What it does |
-|---|---|---|
+| --- | --- | --- |
 | `DamageChainGuard` | `true` | Queues hits nested more than 3 deep and chained Gasoline blasts so they run one at a time. |
 | `DamageChainQueueLimit` | `256` | Most waiting hits allowed in line at once (also capped at 1,024 accepted per backlog). |
 | `DamageChainDrainMs` | `4` | Milliseconds of waiting hits allowed per physics tick (`0` = drain all at once). |
@@ -39,38 +83,57 @@ Lives in `BepInEx\config\Mentalize.HangLimits.cfg`:
 | `OverloadingStakeCap` | `12` | Most live Overloading stakes per owner when `EliteReworks` is installed (also recognizes vanilla `LightningStake`). `0` = no cap. |
 | `OverloadingStakeCooldown` | `0.1` | Shortest gap in seconds between one owner's Overloading stakes. `0` = no gap. |
 
-## Install
+</details>
 
-- **Mod manager (recommended):** Install with r2modman, Thunderstore Mod Manager, or Gale. This is a **BepInEx 5 preloader patcher**, so the DLL installs under `BepInEx\patchers\`, not `BepInEx\plugins\`.
-- **Multiplayer:** Only the **host** needs it. Joining players don't.
-- **Uninstall:** Remove it in your mod manager (or delete the DLL). Nothing is left behind except the config file.
+---
 
 ## Troubleshooting
 
-In `BepInEx\LogOutput.log`, look for `[HangLimits]`.
+Report problems on [Hang Limits' GitHub issues page](https://github.com/IsaiahAnson/HangLimits/issues). Include your game version, whether you were hosting, and attach `BepInEx\LogOutput.log`.
 
-- Startup prints `Settings: ...`, `Damage chain: ...`, and `Gasoline: ...`.
-- At the first run start, it prints `Blast chain cap: ...`, `Enemy cap: ...`, and `EliteReworks Overloading stakes: ...` (when that mod is installed).
-- While the enemy cap is active, it logs a summary once a second naming the most common enemies.
-- A line with `not applied` means the game version didn't match what that limit expects, and it left that path alone.
+In the log, look for `[HangLimits]`.
 
-Report issues on [GitHub Issues](https://github.com/IsaiahAnson/HangLimits/issues) with your game version and `BepInEx\LogOutput.log`.
+<details>
+<summary><strong>Log check reference</strong></summary>
 
-## What it doesn't do
+| Log message | Meaning |
+| --- | --- |
+| `Settings: ...` | Prints every active limit and its configured values at launch. |
+| `Damage chain: ...` / `Gasoline: ...` | Confirmed active at startup. |
+| `Blast chain cap: ...` / `Enemy cap: ...` | Confirmed active at the first run start. |
+| `EliteReworks Overloading stakes: ...` | Confirmed active at the first run start when `EliteReworks` is installed. |
+| `Enemy cap: N enemies alive ...` | Logged once a second while the enemy cap is actively holding back spawns. |
+| `not applied` | Your game version didn't match what that limit expects, so it left that path alone. |
 
-- Doesn't edit game or mod files on disk (apart from its own config file).
-- Doesn't remove enemies that are already alive.
-- Doesn't change damage numbers, items, or drop rates on normal hits (only hits, blasts, or excess stakes stopped by the safety caps are held back or dropped).
-- Doesn't make network requests or collect data.
+</details>
 
-*(Legacy note: if the older private all-in-one patcher `CompatShield` is also present with a matching setting enabled, Hang Limits skips that entry to avoid double-patching and copies values from `local.compatshield.cfg` on first launch only.)*
+*(Legacy note: if the older private all-in-one patcher `CompatShield` is also installed with a matching setting enabled, Hang Limits skips that entry to avoid double-patching and copies values from `local.compatshield.cfg` on first launch only.)*
+
+---
+
+## Documentation
+
+- **[Changelog](https://github.com/IsaiahAnson/HangLimits/blob/main/CHANGELOG.md):** Release history and build notes.
+- **[Testing](https://github.com/IsaiahAnson/HangLimits/blob/main/TESTING.md):** Offline checks, in-game runs, and pending test items.
+- **[Contributing](https://github.com/IsaiahAnson/HangLimits/blob/main/CONTRIBUTING.md):** Rules for bug reports and pull requests.
+
+---
 
 ## License
 
-[PolyForm Noncommercial License 1.0.0](LICENSE).
+Licensed under the **[PolyForm Noncommercial License 1.0.0](https://github.com/IsaiahAnson/HangLimits/blob/main/LICENSE)** ([`LICENSE`](https://github.com/IsaiahAnson/HangLimits/blob/main/LICENSE)).
+
+- **Permitted:** Use, change, and share Hang Limits for free for any noncommercial purpose.
+- **Not Permitted:** Selling it or using it in paid work without prior written permission.
+
+`Copyright (c) 2026 Isaiah Anson (Mentalize)`
+
+---
 
 ## Credits
 
-- Written with AI assistance (Claude, by Anthropic) under the author's direction.
+- **AI Assistance:** This patcher's code was written with AI assistance (Claude, by Anthropic) under the author's direction.
+
+<img alt="Claude" src="https://img.shields.io/badge/claude-%23D97757.svg?style=flat-square&logo=claude&logoColor=white" />
 
 Not affiliated with, endorsed by, or sponsored by Gearbox, Take-Two, or Hopoo Games. Risk of Rain 2 belongs to its owners.
