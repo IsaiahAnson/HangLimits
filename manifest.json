@@ -1,8 +1,8 @@
 {
   "name": "HangLimits",
   "version_number": "0.1.0",
-  "website_url": "",
-  "description": "Limits for very busy fights: hits nested inside hits, blasts inside blasts, summons past the team limit and Overloading stakes, which closed or froze the game in our runs. Host only. Private test build.",
+  "website_url": "https://github.com/IsaiahAnson/HangLimits",
+  "description": "Host-only BepInEx preloader limits for very busy Risk of Rain 2 fights: queues nested hit and Gasoline chains, caps recursive blasts, limits runaway hostile summons, and caps Overloading stakes.",
   "dependencies": [
     "bbepis-BepInExPack-5.4.2122"
   ]

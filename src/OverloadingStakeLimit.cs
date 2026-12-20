@@ -1,6 +1,5 @@
 // Hang Limits: the most live EliteReworks Overloading stakes per owner, and a gap between them.
-// Copied from CompatShield.cs (OverloadingStakeLimit) for the split (CompatShield issue #18). Keep the two copies in step until
-// CompatShield drops this entry. AI disclosure: written with Claude (Anthropic) under the author's direction.
+// Originally split out of CompatShield (OverloadingStakeLimit). AI disclosure: written with Claude (Anthropic) under the author's direction.
 
 using System;
 using System.Collections;

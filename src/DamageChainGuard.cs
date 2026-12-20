@@ -1,6 +1,5 @@
 // Hang Limits: hits nested more than 3 deep wait in line instead of overflowing the stack.
-// Copied from CompatShield.cs (DamageChainGuard) for the split (CompatShield issue #18). Keep the two copies in step until
-// CompatShield drops this entry. AI disclosure: written with Claude (Anthropic) under the author's direction.
+// Originally split out of CompatShield (DamageChainGuard). AI disclosure: written with Claude (Anthropic) under the author's direction.
 
 using System;
 using System.Collections;
