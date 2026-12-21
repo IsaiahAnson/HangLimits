@@ -33,7 +33,7 @@
 
 > **Gameplay note:** By default, `HardEnemyCap = 80` stops new ordinary hostile spawns once 80 hostile characters with live masters are alive at once (bosses, scripted boss parts, and projectiles are exempt). Set `HardEnemyCap = 0` to turn it off.
 >
-> **Test status:** Single-player checks on Risk of Rain 2 `1.5.1` covered a minimal setup and modded runs. Tests observed Gasoline queuing, the blast count cap and the stake cooldown with EliteReworks `2.2.1`. Host-only multiplayer still needs verification.
+> **Test status:** Single-player testing on Risk of Rain 2 `1.5.1.1` covered all five limits. A shield chain reached five nested damage calls with Hang Limits off and three with it on. Each target's final health matched its result in the other test. Tests also triggered the stake cooldown and live cap with EliteReworks `2.2.1`. Host-only multiplayer remains unverified.
 
 ---
 
@@ -102,7 +102,7 @@ In the log, look for `[HangLimits]`.
 | `Damage chain: ...` / `Gasoline: ...` | Confirmed active at startup. |
 | `Blast chain cap: ...` / `Enemy cap: ...` | Confirmed active at the first run start. |
 | `EliteReworks Overloading stakes: ...` | Confirmed active at the first run start when `EliteReworks` is installed. |
-| `Enemy cap: N enemies alive ...` | Logged once a second while the enemy cap is actively holding back spawns. |
+| `Enemy cap: N enemies alive ...` | The host checks once a second. It logs the first count at or above the cap each stage and logs again when the count reaches twice the last reported value. |
 | `not applied` | Your game version didn't match what that limit expects, so it left that path alone. |
 
 </details>
