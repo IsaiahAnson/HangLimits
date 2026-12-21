@@ -22,7 +22,7 @@
 
 ---
 
-**Hang Limits** puts configurable safety caps on runaway chains and pile-ups in very busy Risk of Rain 2 fights, keeping the game from closing with a stack overflow or freezing. **Host only** â€” joining players don't need it.
+**Hang Limits** puts configurable safety caps on runaway chains and pile-ups in very busy Risk of Rain 2 fights, keeping the game from closing with a stack overflow or freezing. **Host only** — joining players don't need it.
 
 ## Overview
 
@@ -59,8 +59,8 @@
 
 All limits check for their expected game code before patching and log `not applied` if the game changes.
 
-- **BaseGameFixes (`CharacterDeathRecursionFix`):** Different hook targets â€” `HangLimits` patches `HealthComponent.TakeDamage`, `GlobalEventManager.OnHitEnemy`, and `GlobalEventManager.ProcIgniteOnKill`; `BaseGameFixes` patches `GlobalEventManager.TriggerCharacterDeathProc`. No hook conflict. `BaseGameFixes`'s death-proc queue is unbounded and drains synchronously, while `HangLimits` enforces its queue cap and 4 ms/tick budget on nested hits.
-- **ProcChainNerf:** Different goal â€” `ProcChainNerf` lowers proc-chain damage scaling, whereas `HangLimits` queues deep call stacks and caps runaway blasts without changing normal damage formulas.
+- **BaseGameFixes (`CharacterDeathRecursionFix`):** Different hook targets — `HangLimits` patches `HealthComponent.TakeDamage`, `GlobalEventManager.OnHitEnemy`, and `GlobalEventManager.ProcIgniteOnKill`; `BaseGameFixes` patches `GlobalEventManager.TriggerCharacterDeathProc`. No hook conflict. `BaseGameFixes`'s death-proc queue is unbounded and drains synchronously, while `HangLimits` enforces its queue cap and 4 ms/tick budget on nested hits.
+- **ProcChainNerf:** Different goal — `ProcChainNerf` lowers proc-chain damage scaling, whereas `HangLimits` queues deep call stacks and caps runaway blasts without changing normal damage formulas.
 
 ---
 
