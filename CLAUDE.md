@@ -2,8 +2,8 @@
 
 Hang Limits is a BepInEx 5 preloader patcher for Risk of Rain 2 by Mentalize, split out of CompatShield with
 the same code. It limits pile-ups in very busy fights: hits nested inside hits, fire blasts inside fire blasts,
-blast chains, summons past the team limit and Overloading stakes. Host only. It is a private test build.
-`README.md` says what each limit changes and which log lines show it working.
+blast chains, summons past the team limit and Overloading stakes. Host only. Version 0.1.0 is a public beta.
+`GUIDE.md` says what each limit changes and which log lines show it working.
 
 ## Parts
 
@@ -35,7 +35,7 @@ blast chains, summons past the team limit and Overloading stakes. Host only. It 
    still spawn and projectiles don't count toward the enemy cap.
 6. **A wrong game version is left alone.** If the target code doesn't match, the limit logs "not applied" and
    changes nothing. Each limit keeps its one startup line, and repeat warnings go through `WarnOnce`.
-7. **Every limit can be turned off** with its documented setting, and the README settings table matches
+7. **Every limit can be turned off** with its documented setting, and the GUIDE.md settings table matches
    `Settings.All`.
 8. **No network requests and no data collected.** Keep `Deterministic`, `PathMap` and the AI disclosure metadata.
 
