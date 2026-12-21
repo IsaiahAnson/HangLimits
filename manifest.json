@@ -2,7 +2,7 @@
   "name": "HangLimits",
   "version_number": "0.1.0",
   "website_url": "https://github.com/IsaiahAnson/HangLimits",
-  "description": "Host-only BepInEx preloader limits for very busy Risk of Rain 2 fights: queues nested hit and Gasoline chains, caps recursive blasts, limits runaway hostile summons, and caps Overloading stakes.",
+  "description": "Public beta. Limits nested damage, Gasoline chains, blasts, enemy spawns and EliteReworks stakes in Risk of Rain 2. Tested in single player. Host-only multiplayer remains unverified.",
   "dependencies": [
     "bbepis-BepInExPack-5.4.2122"
   ]
