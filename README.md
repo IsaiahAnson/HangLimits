@@ -5,11 +5,11 @@
 <h1 align="center">Hang Limits</h1>
 
 <p align="center">
-  <strong>Host-only BepInEx 5 preloader limits for very busy Risk of Rain 2 fights: nested hit queues, blast caps, enemy caps, and Overloading stake limits.</strong>
+  <strong>Five configurable limits for damage chains, blasts, enemy spawns and Overloading stakes in Risk of Rain 2.</strong>
 </p>
 
 <p align="center">
-  <img alt="Game" src="https://img.shields.io/badge/Game-Risk%20of%20Rain%202%201.5.x-0f766e?style=flat-square" />
+  <img alt="Game" src="https://img.shields.io/badge/Game-Risk%20of%20Rain%202%201.5.1.1-0f766e?style=flat-square" />
   <img alt="Framework" src="https://img.shields.io/badge/Framework-BepInEx%205%20Preloader-1e3a5f?style=flat-square" />
   <img alt="Scope" src="https://img.shields.io/badge/Scope-Host--Only%20%C2%B7%205%20Limits-10b981?style=flat-square" />
   <a href="https://github.com/IsaiahAnson/HangLimits/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-d97706?style=flat-square" /></a>
@@ -22,18 +22,20 @@
 
 ---
 
-**Hang Limits** puts configurable safety caps on runaway chains and pile-ups in very busy Risk of Rain 2 fights, keeping the game from closing with a stack overflow or freezing. **Host only** — joining players don't need it.
+## 0.1.0 public beta
 
-## Overview
+**Hang Limits** reduces the risk of freezes and stack overflows in busy fights. It queues deeply nested damage and Gasoline reactions, caps runaway blasts and limits hostile spawns. It also limits Overloading stakes with EliteReworks installed.
 
-- **5 Configurable Limits:** Queues nested hits and Gasoline blasts, caps recursive blast chains, limits runaway hostile summons, and caps Overloading stakes when `EliteReworks` is installed.
-- **In-Memory Only:** Never edits game files or other mods' files on disk; removing it undoes everything.
-- **Host Only:** Damage, blast chains, spawns, and stakes run on the host; clients don't need to install it.
-- **Zero Side Effects:** Makes no network requests, collects no data, and never removes enemies that are already alive.
-
-> **Gameplay note:** By default, `HardEnemyCap = 80` stops new ordinary hostile spawns once 80 hostile characters with live masters are alive at once (bosses, scripted boss parts, and projectiles are exempt). Set `HardEnemyCap = 0` to turn it off.
+> **Tested in single player on Risk of Rain 2 1.5.1.1.** The limits are designed to run on the host. Multiplayer remains unverified.
 >
-> **Test status:** Single-player testing on Risk of Rain 2 `1.5.1.1` covered all five limits. A shield chain reached five nested damage calls with Hang Limits off and three with it on. Each target's final health matched its result in the other test. Tests also triggered the stake cooldown and live cap with EliteReworks `2.2.1`. Host-only multiplayer remains unverified.
+> **Gameplay changes.** The default enemy cap can reduce the number of enemies in a fight. The blast and stake limits can prevent extra attacks. Review the defaults below if your build depends on long chains.
+
+## What to expect
+
+- At the default `HardEnemyCap = 80`, new ordinary hostile spawns stop at 80 living enemies. Existing enemies stay alive. Bosses, scripted boss parts and projectiles are exempt. Set `HardEnemyCap = 0` to disable the cap.
+- With EliteReworks installed, each owner can have up to 12 live stakes and must wait 0.1 seconds between spawns. Tests triggered both limits with EliteReworks 2.2.1. Set either value to zero to disable that limit.
+- Single-player tests exercised all five limits. When four shields broke in a chain, the deepest damage call went from five levels to three. Each of the four targets finished at the same health it had in the control run.
+- Hang Limits makes no network requests and collects no player data. It writes its own configuration and leaves game and mod files alone.
 
 ---
 
@@ -51,15 +53,17 @@
 
 ## Install
 
-- **Mod Manager (Recommended):** Install with r2modman, Thunderstore Mod Manager, or Gale. This is a **BepInEx 5 preloader patcher**, so `HangLimits.dll` lands under `BepInEx\patchers\`, not `BepInEx\plugins\`.
-- **Multiplayer:** Only the **host** needs it. Joining players don't.
-- **Uninstall:** Remove it in your mod manager (or delete the DLL). Nothing is left behind except `BepInEx\config\Mentalize.HangLimits.cfg`.
+We recommend testing in a copy of your mod manager profile. Try the same setup with this patcher enabled and disabled.
+
+- Install with r2modman, Thunderstore Mod Manager or Gale. This BepInEx 5 preloader patcher belongs under `BepInEx\patchers\`. Look for `HangLimits.dll` there after installation.
+- **Multiplayer remains unverified.** For a private test, install Hang Limits on the host only. Record which other mods each player has installed.
+- **To roll back**, close the game, disable or remove Hang Limits in your mod manager, then restart. The settings file `BepInEx\config\Mentalize.HangLimits.cfg` stays in your profile.
 
 ### Compatibility with Similar Mods
 
 All limits check for their expected game code before patching and log `not applied` if the game changes.
 
-- **BaseGameFixes (`CharacterDeathRecursionFix`):** Different hook targets — `HangLimits` patches `HealthComponent.TakeDamage`, `GlobalEventManager.OnHitEnemy`, and `GlobalEventManager.ProcIgniteOnKill`; `BaseGameFixes` patches `GlobalEventManager.TriggerCharacterDeathProc`. No hook conflict. `BaseGameFixes`'s death-proc queue is unbounded and drains synchronously, while `HangLimits` enforces its queue cap and 4 ms/tick budget on nested hits.
+- **BaseGameFixes (`CharacterDeathRecursionFix`):** Different hook targets — `HangLimits` patches `HealthComponent.TakeDamage`, `GlobalEventManager.OnHitEnemy`, and `GlobalEventManager.ProcIgniteOnKill`; `BaseGameFixes` patches `GlobalEventManager.TriggerCharacterDeathProc`. The single-player test with BaseGameFixes 1.0.19 showed no conflict. `BaseGameFixes`'s death-proc queue is unbounded and drains synchronously, while `HangLimits` enforces its queue cap and 4 ms/tick budget on nested hits.
 - **ProcChainNerf:** Different goal — `ProcChainNerf` lowers proc-chain damage scaling, whereas `HangLimits` queues deep call stacks and caps runaway blasts without changing normal damage formulas.
 
 ---
@@ -89,7 +93,7 @@ All 9 settings live in `BepInEx\config\Mentalize.HangLimits.cfg`.
 
 ## Troubleshooting
 
-Report problems on [Hang Limits' GitHub issues page](https://github.com/IsaiahAnson/HangLimits/issues). Include your game version, whether you were hosting, and attach `BepInEx\LogOutput.log`.
+Use the [bug report form](https://github.com/IsaiahAnson/HangLimits/issues/new?template=bug.yml). Include the game and patcher versions, your role, changed settings and steps to reproduce. If possible, compare with the patcher disabled in a duplicate profile. Share only relevant lines from `BepInEx\LogOutput.log` after removing names, account IDs and local paths.
 
 In the log, look for `[HangLimits]`.
 
@@ -114,7 +118,7 @@ In the log, look for `[HangLimits]`.
 ## Documentation
 
 - **[Changelog](https://github.com/IsaiahAnson/HangLimits/blob/main/CHANGELOG.md):** Release history and build notes.
-- **[Testing](https://github.com/IsaiahAnson/HangLimits/blob/main/TESTING.md):** Offline checks, in-game runs, and pending test items.
+- [Testing history and offline checks](https://github.com/IsaiahAnson/HangLimits/blob/main/TESTING.md). See the beta notes above for current coverage.
 - **[Contributing](https://github.com/IsaiahAnson/HangLimits/blob/main/CONTRIBUTING.md):** Rules for bug reports and pull requests.
 
 ---

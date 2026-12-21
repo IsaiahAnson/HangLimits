@@ -2,6 +2,14 @@
 
 This is a checklist for the maintainer. The package script only builds local files.
 
+## Public beta 0.1.0
+
+Keep the version number at `0.1.0`. Identify the beta in the package description, README and changelog. Use the same DLL that passed single-player testing. If it changes, rerun the affected tests before distribution.
+
+Disclose the default enemy and stake limits and the effect on gameplay. The EliteReworks 2.2.1 maintainer notification is recorded in [issue #6](https://github.com/IsaiahAnson/HangLimits/issues/6). Host-only multiplayer still needs a separate test. Leave any unverified checks open. Obtain explicit approval for a beta with those limitations before publishing.
+
+## Release checks
+
 - [ ] Build the intended revision in Release and run the offline checks. Record any skipped tests and the exact game and dependency versions.
 - [ ] Test a private lobby with only the host using Hang Limits. Recheck the installed EliteReworks version and notify its maintainer about the stake limit before releasing it.
 - [ ] Verify the README describes the behavior actually tested and clearly names any remaining limitations.
